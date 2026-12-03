@@ -1,0 +1,100 @@
+[
+    [
+        "Little Women",
+        "Louisa May Alcott",
+        "Santai",
+        false,
+        0
+    ],
+    [
+        "Hujan",
+        "Tere Liye",
+        "Haru",
+        false,
+        0
+    ],
+    [
+        "Ily",
+        "Tere Liye",
+        "Haru",
+        false,
+        0
+    ],
+    [
+        "Pride and Prejudice",
+        "Jane Austen",
+        "Santai",
+        true,
+        5
+    ],
+    [
+        "Narnia The Lion, The Witch and The Wardrobe",
+        "C.S. Lewis",
+        "Seru",
+        false,
+        0
+    ],
+    [
+        "Narnia Prince Caspian",
+        "C.S. Lewis",
+        "Menantang",
+        false,
+        0
+    ],
+    [
+        "Narnia The Last Battle",
+        "C.S. Lewis",
+        "Sedih",
+        false,
+        0
+    ],
+    [
+        "Alster Lake",
+        "Auryn Vientania",
+        "Butterfly",
+        false,
+        0
+    ],
+    [
+        "Harry Potter and the Prisoner of Azkaban",
+        "J.K. Rowling",
+        "Seru",
+        true,
+        5
+    ],
+    [
+        "Harry Potter and the Goblet of Fire",
+        "J.K. Rowling",
+        "Menantang",
+        false,
+        0
+    ],
+    [
+        "Enola Holmes: The Peculiar Pink Fan",
+        "Nancy Springer",
+        "Seru",
+        false,
+        0
+    ],
+    [
+        "Hello, Cello",
+        "Nadia Ristivani",
+        "Butterfly",
+        false,
+        0
+    ],
+    [
+        "Tulisan Sastra",
+        "Tenderlova",
+        "Sedih",
+        false,
+        0
+    ],
+    [
+        "Malioboro at Midnight",
+        "Skysphire",
+        "Butterfly",
+        false,
+        0
+    ]
+]

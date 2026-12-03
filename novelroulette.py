@@ -1,6 +1,8 @@
-import random
+import json
+import os
 import tkinter as tk
 from tkinter import ttk, messagebox
+from putar import putar_nol
 
 FONTJUDUL = "Tempus Sans ITC"      # font judul default
 FONT = "Arial"             # font default
@@ -33,6 +35,7 @@ class Novel:
         return f"{bintang}  {self.rating}/5    {self.judul} - {self.penulis}"
 
 
+# daftar mood sama novel
 MOOD = ["Santai", "Haru", "Seru", "Butterfly", "Menantang", "Sedih"]
 
 daftar_novel = [
@@ -53,6 +56,28 @@ daftar_novel = [
 ]
 
 
+def simpan_data():
+    data = []
+    for n in daftar_novel:
+        data.append([n.judul, n.penulis, n.mood, n.sudah_dibaca, n.rating])
+    with open(FILE_DATA, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=4, ensure_ascii=False)
+        
+FILE_DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "riwayat.json")
+
+def muat_data():
+    if not os.path.exists(FILE_DATA):
+        return
+    with open(FILE_DATA, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    daftar_novel.clear()
+    for baris in data:
+        n = Novel(baris[0], baris[1], baris[2])
+        n.sudah_dibaca = baris[3]
+        n.rating = baris[4]
+        daftar_novel.append(n)
+
+# novel belum dibaca 
 def filter_novel(daftar, mood):
     hasil = []
     i = 0
@@ -63,15 +88,7 @@ def filter_novel(daftar, mood):
         i += 1
     return hasil
 
-
-def putar_roulette(hasil, terakhir):
-    while True:                                     
-        pilihan = random.choice(hasil)             
-        if len(hasil) == 1 or pilihan is not terakhir:    
-            break
-    return pilihan
-
-
+# novel yang udah dibaca
 def ambil_sudah_dibaca(daftar):
     hasil = []
     for n in daftar:
@@ -105,10 +122,11 @@ class Aplikasi:
         self.root = root
         root.title("Novel Roulette")
         root.geometry("880x560")
-        root.resizable(False, False)
+        root.resizable(True, True)
         root.configure(bg=BG)
         self.terakhir = None                       
 
+        # header 
         header = tk.Frame(root, bg=AKSEN)
         header.pack(fill="x")
         tk.Label(header, text="Novel Roulette", font=(FONTJUDUL, 22, "bold"),
@@ -125,6 +143,7 @@ class Aplikasi:
 
         self.buka_halaman("beranda")
 
+    # buat pindah halaman
     def buka_beranda(self):
         self.buka_halaman("beranda")
 
@@ -144,13 +163,14 @@ class Aplikasi:
             self.nav_sudah.config(bg="white", fg=AKSEN)
             self.nav_beranda.config(bg=AKSEN, fg="white")
 
-
+    # halaman beranda
     def halaman_beranda(self):
         kiri = tk.Frame(self.konten, bg=BG)         
         kiri.pack(side="left", fill="y", padx=20, pady=20)
         kanan = tk.Frame(self.konten, bg=BG)       
         kanan.pack(side="left", fill="both", expand=True, padx=(0, 20), pady=20)
 
+        # buat bagian roulette
         tk.Label(kiri, text="Putar Roulette", font=(FONT, 13, "bold"), bg=BG).pack(anchor="w")
         tk.Label(kiri, text="Mood kamu:", font=(FONT, 10), bg=BG).pack(anchor="w", pady=(6, 0))
         self.combo_mood = ttk.Combobox(kiri, values=["Semua"] + MOOD, state="readonly", width=24)
@@ -162,7 +182,7 @@ class Aplikasi:
                                     bg=KOTAK, width=26, height=3, wraplength=210)
         self.label_hasil.pack(anchor="w")
         
-
+        # buat bagian tambah novel
         tk.Label(kiri, text="Tambah Novel", font=(FONT, 13, "bold"),
                  bg=BG).pack(anchor="w", pady=(25, 0))
         tk.Label(kiri, text="Judul:", font=(FONT, 10), bg=BG).pack(anchor="w", pady=(6, 0))
@@ -178,7 +198,7 @@ class Aplikasi:
         tk.Button(kiri, text="Tambah ke Rak", bg=AKSEN, fg="white", font=(FONT, 10, "bold"),
                   command=self.tambah_novel).pack(anchor="w", pady=8)
 
-       
+       # buat belum dibaca sama rating
         tk.Label(kanan, text="Belum Dibaca", font=(FONT, 13, "bold"), bg=BG).pack(anchor="w")
         self.listbox = tk.Listbox(kanan, font=(FONT, 10), height=16, width=60,
                                   selectbackground=AKSEN, exportselection=False)
@@ -208,30 +228,22 @@ class Aplikasi:
 
     def putar(self):
         hasil = filter_novel(daftar_novel, self.combo_mood.get())
-        if len(hasil) == 0:
-            messagebox.showinfo("Novel Roulette", "Tidak ada novel tersisa untuk mood ini.")
-            return
-        pilihan = putar_roulette(hasil, self.terakhir)
-        self.terakhir = pilihan
-        self.label_hasil.config(text=f"{pilihan.judul}\n{pilihan.penulis}")
-
-        index = self.novel_belum.index(pilihan)      
-        self.listbox.selection_clear(0, tk.END)      
-        self.listbox.selection_set(index)
-        self.listbox.see(index)
-
+        putar_nol(self, hasil)
+        
     def tambah_novel(self):
         judul = self.entry_judul.get().strip()
         penulis = self.entry_penulis.get().strip()
-        if judul == "":                              
+        if judul == "":
             messagebox.showerror("Error", "Judul tidak boleh kosong!")
             return
         if penulis == "":
             penulis = "Tidak diketahui"
         daftar_novel.append(Novel(judul, penulis, self.combo_mood_tambah.get()))
+        simpan_data()
         self.entry_judul.delete(0, tk.END)
         self.entry_penulis.delete(0, tk.END)
-        self.perbarui_daftar()
+        self.perbarui_daftar()    
+        
 
     def tandai_dibaca(self):
         pilihan = self.listbox.curselection()
@@ -240,12 +252,13 @@ class Aplikasi:
             return
         novel = self.novel_belum[pilihan[0]]
         novel.tandai_dibaca(int(self.combo_rating.get()))
+        simpan_data()
         messagebox.showinfo("Tercatat", f'"{novel.judul}" pindah ke halaman Sudah Dibaca.')
         self.label_hasil.config(text="Spin Lagi!")
         self.terakhir = None
         self.perbarui_daftar()
 
-    
+    # halaman sudah dibaca
     def halaman_sudah(self):
         tk.Label(self.konten, text="Novel yang Sudah Dibaca", font=(FONT, 15, "bold"),
                  bg=BG).pack(anchor="w", padx=30, pady=(20, 0))
@@ -261,7 +274,7 @@ class Aplikasi:
 
         self.perbarui_sudah()
 
-    
+      
     def perbarui_sudah(self):
         self.novel_sudah = ambil_sudah_dibaca(daftar_novel)
         self.listbox_sudah.delete(0, tk.END)
@@ -278,10 +291,11 @@ class Aplikasi:
             messagebox.showwarning("Peringatan", "Pilih novel di daftar dulu ya!")
             return
         self.novel_sudah[pilihan[0]].batal_dibaca()
+        simpan_data()
         self.perbarui_sudah()
-
-
+    
 if __name__ == "__main__":
+    muat_data()
     root = tk.Tk()
     app = Aplikasi(root)
     root.mainloop()
